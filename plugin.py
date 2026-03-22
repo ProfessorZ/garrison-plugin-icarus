@@ -8,7 +8,7 @@ control. This plugin is a stub that documents this limitation.
 See README.md for details on what would be required to add admin support.
 """
 
-from garrison.plugins.base import GamePlugin
+from app.plugins.base import GamePlugin, PlayerInfo, ServerStatus, CommandDef
 
 
 class IcarusPlugin(GamePlugin):
@@ -16,18 +16,31 @@ class IcarusPlugin(GamePlugin):
     Stub plugin for Icarus dedicated server.
 
     Icarus does not expose any remote admin protocol (no RCON, no REST API, no Telnet).
-    Server management is performed via:
-    - AMP (CubeCoders Application Management Panel) web UI
-    - Direct log file tailing for player join/leave events
-    - ServerSettings.ini for configuration changes (requires server restart)
-
-    This plugin cannot connect to a live server. It exists to document the game type
-    and serve as a foundation for future support if RocketWerkz adds admin APIs.
+    This plugin exists to document the game type and serve as a foundation for future support.
     """
 
     custom_connection = True
-    game_type = "icarus"
-    display_name = "Icarus"
+
+    @property
+    def game_type(self) -> str:
+        return "icarus"
+
+    @property
+    def display_name(self) -> str:
+        return "Icarus"
+
+    async def parse_players(self, raw_response: str) -> list[PlayerInfo]:
+        raise NotImplementedError(
+            "Icarus does not support remote player queries. See README.md."
+        )
+
+    async def get_status(self, send_command) -> ServerStatus:
+        raise NotImplementedError(
+            "Icarus does not support remote server status. See README.md."
+        )
+
+    def get_commands(self) -> list[CommandDef]:
+        return []
 
     async def connect_custom(self, host: str, port: int, password: str) -> None:
         raise NotImplementedError(
@@ -39,17 +52,12 @@ class IcarusPlugin(GamePlugin):
     async def disconnect(self) -> None:
         pass
 
-    async def get_players(self) -> list:
+    async def get_players(self, send_command) -> list[PlayerInfo]:
         raise NotImplementedError(
             "Icarus does not support remote player queries. See README.md."
         )
 
-    async def send_command(self, command: str) -> str:
+    async def send_command_custom(self, command: str) -> str:
         raise NotImplementedError(
             "Icarus does not support remote console commands. See README.md."
-        )
-
-    async def get_server_info(self) -> dict:
-        raise NotImplementedError(
-            "Icarus does not support remote server info queries. See README.md."
         )
